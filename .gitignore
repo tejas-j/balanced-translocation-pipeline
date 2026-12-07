@@ -1,0 +1,32 @@
+# Snakemake run state and outputs
+.snakemake/
+output/
+logs/
+tests/output/
+tests/data/
+
+# Resources: the annotation/filtering tracks below ship with the repository;
+# everything else in resources/ is downloaded (scripts/download_resources.sh)
+# or licensed (GeneHancer) and is not committed.
+resources/*
+!resources/README.md
+!resources/MANIFEST.md5
+!resources/centromeres.hg38.bed
+!resources/gaps.hg38.bed
+!resources/cytoBand.hg38.txt.gz
+!resources/hg38.genomicSuperDups.merged.bed.gz
+!resources/hg38.genomicSuperDups.merged.bed.gz.tbi
+!resources/hg38.repeatmasker.merged.bed.gz
+!resources/hg38.repeatmasker.merged.bed.gz.tbi
+!resources/hg38.simple_repeats.merged.bed.gz
+!resources/hg38.simple_repeats.merged.bed.gz.tbi
+!resources/ENCODE_cCREs_V4_GRCh38.bed.gz
+!resources/FANTOM5_enhancers_hg38.bed.gz
+!resources/gencc.csv.gz
+# Output of scripts/build_resources.sh
+resources_rebuilt/
+
+# Python / OS
+__pycache__/
+*.pyc
+.DS_Store

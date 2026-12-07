@@ -1,0 +1,13 @@
+# Tools for scripts/build_resources.sh (scripts/download_resources.sh only
+# needs curl, gunzip and md5sum).
+name: translocation-resources
+channels:
+  - conda-forge
+  - bioconda
+  - nodefaults
+dependencies:
+  - bedtools=2.31.1
+  - htslib=1.21
+  - samtools=1.21
+  - crossmap=0.7.3
+  - curl

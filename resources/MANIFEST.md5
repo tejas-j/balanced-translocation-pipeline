@@ -1,0 +1,12 @@
+58ec3c7bb04c6a4057428ab0d193590b  centromeres.hg38.bed
+6677dd50caf19b0c3626b99ce67ca073  cytoBand.hg38.txt.gz
+d987f31a94db4a0805b478d98012844d  ENCODE_cCREs_V4_GRCh38.bed.gz
+579a0b3d1130f3e9de6d1973dbba4037  FANTOM5_enhancers_hg38.bed.gz
+5101b06750f3e67fc22cb2d586fe8160  gaps.hg38.bed
+e506a4887eb0491f0c95feca75973814  gencc.csv.gz
+40138cfc9bebd9cf8141257980fd965c  hg38.genomicSuperDups.merged.bed.gz
+873cb7b95ad03904393d9ad602830601  hg38.genomicSuperDups.merged.bed.gz.tbi
+73209ebaad3f202cfdc88b333b6022ac  hg38.repeatmasker.merged.bed.gz
+4042a083d58fe2deacbeffb5d4db6c1c  hg38.repeatmasker.merged.bed.gz.tbi
+a8dc2ff6490765afa5016783ce706cf4  hg38.simple_repeats.merged.bed.gz
+d2b0c33ac24467b9b7169f7634cb539f  hg38.simple_repeats.merged.bed.gz.tbi

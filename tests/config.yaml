@@ -1,0 +1,3 @@
+# Overrides for the 1000 Genomes test (merged on top of config/config.yaml).
+samples_tsv: "tests/samples.tsv"
+outdir: "tests/output"

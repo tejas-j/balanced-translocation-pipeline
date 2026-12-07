@@ -1,0 +1,56 @@
+# Configuration for the balanced translocation detection workflow.
+# Paths are relative to the directory snakemake is run from (the repo root).
+# The annotation/filtering tracks below ship in resources/; the reference, MANE
+# GTF, blacklist and mappability track are fetched by scripts/download_resources.sh.
+
+# --- I/O ---
+samples_tsv: "config/samples.example.tsv"
+outdir: "output"
+
+# --- Reference genome FASTA (GRCh38, .fai-indexed) ---
+ref: "resources/Homo_sapiens_assembly38.fasta"
+
+# --- Annotation and filtering resources ---
+# Required: gtf, gencc. Every other resource is optional: if the path is blank
+# or the file is missing, the corresponding filter/annotation is skipped with
+# a warning at workflow build time.
+resources:
+  gtf: "resources/MANE.GRCh38.v1.5.refseq_genomic.gtf.gz"
+  gencc: "resources/gencc.csv.gz"
+  centromeres: "resources/centromeres.hg38.bed"
+  blacklist: "resources/hg38-blacklist.v2.bed"
+  gaps: "resources/gaps.hg38.bed"
+  segdups: "resources/hg38.genomicSuperDups.merged.bed.gz"
+  repeats: "resources/hg38.repeatmasker.merged.bed.gz"
+  simple_repeats: "resources/hg38.simple_repeats.merged.bed.gz"
+  mappability: "resources/k24.Umap.MultiTrackMappability.bw"
+  cytoband: "resources/cytoBand.hg38.txt.gz"
+  regulatory: "resources/ENCODE_cCREs_V4_GRCh38.bed.gz"
+  regulatory_extra: "resources/FANTOM5_enhancers_hg38.bed.gz"
+  # GeneHancer requires a license and is not distributed; see resources/README.md.
+  genehancer: "resources/genehancer_v5.19.bed.gz"
+
+# --- Tunables ---
+min_junction_qual_ratio: 0.2   # Manta JUNCTION_QUAL asymmetry filter (Manta only)
+gc_window: 100                 # bp on each side of a breakpoint for GC fraction
+min_classification: "Moderate" # minimum GenCC classification to report
+gh_score_min: 1.0              # minimum GeneHancer gene-interaction score
+# regulatory_window: 50000     # uncomment to override annotate_sv.py default (50000)
+# twd_max_gap: 500000          # uncomment to override detect_balanced default (500000)
+# twd_cnv_slop: 2000           # uncomment to override detect_balanced default (2000)
+# hard_bnd_filters: "NoPairSupport"  # uncomment to set explicitly (default matches script)
+# soft_bnd_flags: "MaxDepth"         # uncomment to set explicitly (default matches script)
+# Set hard_bnd_filters or soft_bnd_flags to "" (or regulatory_window to 0) to disable it.
+
+# Script defaults left untouched (see docs/METHODS.md):
+# --min-bnd 4, --cluster-window 1000, --cram-window 500, --min-reads 5,
+# --min-unexpected-fraction 0.0, --clip-tol 50, --region-flank 100,
+# --min-mappability 0.7, --max-low-mapq-fraction 0.75,
+# --twd-include-cnv-filtered (on by default), --window (genes) 200000,
+# --window (unbalanced) 500000, --min-cnv-size 50000, --terminal-window 5000000,
+# --centromere-window 500000
+
+# --- Per-rule resources ---
+cpu: 1
+memory: 8000   # MB
+runtime: 240   # minutes

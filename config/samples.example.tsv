@@ -1,0 +1,3 @@
+sample	cohort	vcf	cram	cnv_vcf
+HG03729	1kG	tests/data/HG03729.sv.vcf.gz		tests/data/HG03729.cnv_sv.vcf.gz
+NA20764	1kG	tests/data/NA20764.sv.vcf.gz		tests/data/NA20764.cnv_sv.vcf.gz

@@ -1,0 +1,17 @@
+# Example Snakemake >=8 profile for Slurm clusters.
+# Requires: pip install snakemake-executor-plugin-slurm
+# Usage:    snakemake --profile profiles/slurm
+# Edit slurm_partition / slurm_account for your cluster.
+executor: slurm
+jobs: 100
+software-deployment-method: conda
+default-resources:
+  slurm_partition: "CHANGE_ME"
+  slurm_account: "CHANGE_ME"
+  mem_mb: 8000
+  runtime: 240
+restart-times: 1
+latency-wait: 60
+keep-going: true
+rerun-incomplete: true
+printshellcmds: true

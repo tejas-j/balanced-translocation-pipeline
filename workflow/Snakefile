@@ -1,0 +1,218 @@
+import os
+import pandas as pd
+from snakemake.logging import logger
+
+configfile: "config/config.yaml"
+
+SCRIPT_DIR = os.path.join(workflow.basedir, "scripts")
+OUTDIR = config["outdir"]
+
+## ── Sample sheet ──────────────────────────────────────────────────────────
+samples_df = pd.read_csv(config["samples_tsv"], sep="\t", dtype=str).fillna("")
+for _col in ("cohort", "cram", "cnv_vcf"):  # optional columns
+    if _col not in samples_df.columns:
+        samples_df[_col] = ""
+samples_df["cohort"] = samples_df["cohort"].replace("", "default")
+samples_df = samples_df.set_index("sample", drop=False)
+
+wildcard_constraints:
+    cohort=r"[^/]+",
+    sample=r"[^/]+",
+    svtype=r"translocations|insertions",
+
+def has_cram(sample):
+    return bool(samples_df.loc[sample, "cram"])
+
+def has_cnv(sample):
+    return bool(samples_df.loc[sample, "cnv_vcf"])
+
+def cohort_of(sample):
+    return samples_df.loc[sample, "cohort"]
+
+## ── Optional-resource handling: "warn but continue" ─────────────────────────
+## Optional resources that are unset or missing on disk are skipped with a
+## warning instead of failing the run.
+_warned_missing = set()
+
+def optional_flag(flag, path):
+    if not path:
+        return ""
+    if not os.path.isfile(path):
+        if path not in _warned_missing:
+            logger.warning(f"[config] resource not found, skipping {flag}: {path}")
+            _warned_missing.add(path)
+        return ""
+    return f"{flag} {path}"
+
+RES = config["resources"]
+
+## ── Target list ──────────────────────────────────────────────────────────
+def all_targets(wildcards):
+    targets = []
+    for sample in samples_df["sample"]:
+        cohort = cohort_of(sample)
+        prefix = f"{OUTDIR}/{cohort}/{sample}/{sample}"
+        targets += [
+            f"{prefix}.balanced_translocations.tsv",
+            f"{prefix}.balanced_translocations_annotated.tsv",
+            f"{prefix}.balanced_insertions.tsv",
+            f"{prefix}.balanced_insertions_annotated.tsv",
+        ]
+        if has_cnv(sample):
+            targets.append(f"{prefix}.unbalanced_translocations.tsv")
+    return targets
+
+rule all:
+    input:
+        all_targets
+
+## ── Step 1: detect balanced translocations + insertions (+ TWD if CNV given) ─
+## has_cnv(sample) both enables --cnv-sv here (TWD detection) AND gates
+## whether step 4 (detect_unbalanced) runs for this sample in rule all —
+## one samples.tsv column controls both behaviors.
+def step1_extra_inputs(wildcards):
+    extra = {}
+    if has_cram(wildcards.sample):
+        extra["cram"] = samples_df.loc[wildcards.sample, "cram"]
+    if has_cnv(wildcards.sample):
+        extra["cnv_vcf"] = samples_df.loc[wildcards.sample, "cnv_vcf"]
+    return extra
+
+rule detect_balanced:
+    input:
+        unpack(lambda wc: {
+            "vcf": samples_df.loc[wc.sample, "vcf"],
+            "ref": config["ref"],
+            **step1_extra_inputs(wc),
+        })
+    output:
+        translocations=f"{OUTDIR}/{{cohort}}/{{sample}}/{{sample}}.balanced_translocations.tsv",
+        insertions=f"{OUTDIR}/{{cohort}}/{{sample}}/{{sample}}.balanced_insertions.tsv",
+    params:
+        script=os.path.join(SCRIPT_DIR, "detect_balanced_translocations.py"),
+        cram_flag=lambda wc, input: f"--cram {input.cram}" if has_cram(wc.sample) else "",
+        cnv_flag=lambda wc, input: f"--cnv-sv {input.cnv_vcf}" if has_cnv(wc.sample) else "",
+        centromeres=lambda wc: optional_flag("--centromeres", RES.get("centromeres", "")),
+        blacklist=lambda wc: optional_flag("--blacklist", RES.get("blacklist", "")),
+        gaps=lambda wc: optional_flag("--gaps", RES.get("gaps", "")),
+        segdups=lambda wc: optional_flag("--segdups", RES.get("segdups", "")),
+        repeats=lambda wc: optional_flag("--repeats", RES.get("repeats", "")),
+        simple_repeats=lambda wc: optional_flag("--simple-repeats", RES.get("simple_repeats", "")),
+        mappability=lambda wc: optional_flag("--mappability", RES.get("mappability", "")),
+        hard_bnd_filters=f"--hard-bnd-filters '{config['hard_bnd_filters']}'" if config.get("hard_bnd_filters") is not None else "",
+        soft_bnd_flags=f"--soft-bnd-flags '{config['soft_bnd_flags']}'" if config.get("soft_bnd_flags") is not None else "",
+        min_junction_qual_ratio=f"--min-junction-qual-ratio {config['min_junction_qual_ratio']}" if config.get("min_junction_qual_ratio") is not None else "",
+        twd_max_gap=f"--twd-max-gap {config['twd_max_gap']}" if config.get("twd_max_gap") else "",
+        twd_cnv_slop=f"--twd-cnv-slop {config['twd_cnv_slop']}" if config.get("twd_cnv_slop") else "",
+    conda:
+        "envs/translocation.yaml"
+    threads: config["cpu"]
+    resources:
+        mem_mb=config["memory"],
+        runtime=config["runtime"],
+    log:
+        "logs/detect_balanced/{cohort}/{sample}.log"
+    shell:
+        """
+        python3 {params.script} {input.vcf} \
+            --sample {wildcards.sample} \
+            --output {output.translocations} \
+            --output-insertions {output.insertions} \
+            --pass-only \
+            --reference {input.ref} \
+            --report-stats \
+            {params.cram_flag} \
+            {params.cnv_flag} \
+            {params.centromeres} \
+            {params.blacklist} \
+            {params.gaps} \
+            {params.segdups} \
+            {params.repeats} \
+            {params.simple_repeats} \
+            {params.mappability} \
+            {params.hard_bnd_filters} \
+            {params.soft_bnd_flags} \
+            {params.min_junction_qual_ratio} \
+            {params.twd_max_gap} \
+            {params.twd_cnv_slop} \
+            > {log} 2>&1
+        """
+
+## ── Steps 2 & 3: annotate translocations / insertions with genes + GenCC ────
+## One rule, wildcarded on svtype, reused for both files.
+rule annotate:
+    input:
+        tsv=f"{OUTDIR}/{{cohort}}/{{sample}}/{{sample}}.balanced_{{svtype}}.tsv",
+        gtf=RES["gtf"],
+        gencc=RES["gencc"],
+        ref=config["ref"],
+    output:
+        f"{OUTDIR}/{{cohort}}/{{sample}}/{{sample}}.balanced_{{svtype}}_annotated.tsv",
+    params:
+        script=os.path.join(SCRIPT_DIR, "annotate_sv.py"),
+        gc_window=config["gc_window"],
+        min_classification=config["min_classification"],
+        cytoband=lambda wc: optional_flag("--cytoband", RES.get("cytoband", "")),
+        segdups=lambda wc: optional_flag("--segdups", RES.get("segdups", "")),
+        repeats=lambda wc: optional_flag("--repeats", RES.get("repeats", "")),
+        simple_repeats=lambda wc: optional_flag("--simple-repeats", RES.get("simple_repeats", "")),
+        regulatory=lambda wc: optional_flag("--regulatory", RES.get("regulatory", "")),
+        regulatory_extra=lambda wc: optional_flag("--regulatory-extra", RES.get("regulatory_extra", "")),
+        regulatory_window=f"--regulatory-window {config['regulatory_window']}" if config.get("regulatory_window") is not None else "",
+        genehancer=lambda wc: optional_flag("--genehancer", RES.get("genehancer", "")),
+        gh_score_min=f"--gh-score-min {config['gh_score_min']}" if config.get("gh_score_min") is not None else "",
+    conda:
+        "envs/translocation.yaml"
+    threads: config["cpu"]
+    resources:
+        mem_mb=config["memory"],
+        runtime=config["runtime"],
+    log:
+        "logs/annotate/{cohort}/{sample}.{svtype}.log"
+    shell:
+        """
+        python3 {params.script} {input.tsv} \
+            --gtf {input.gtf} \
+            --gencc {input.gencc} \
+            --ref {input.ref} \
+            --gc-window {params.gc_window} \
+            --min-classification {params.min_classification} \
+            -o {output} \
+            {params.cytoband} \
+            {params.segdups} \
+            {params.repeats} \
+            {params.simple_repeats} \
+            {params.regulatory} \
+            {params.regulatory_extra} \
+            {params.regulatory_window} \
+            {params.genehancer} \
+            {params.gh_score_min} \
+            > {log} 2>&1
+        """
+
+## ── Step 4: unbalanced translocations (independent of steps 1-3; CNV-only samples) ─
+rule detect_unbalanced:
+    input:
+        cnv_vcf=lambda wc: samples_df.loc[wc.sample, "cnv_vcf"],
+        vcf=lambda wc: samples_df.loc[wc.sample, "vcf"],
+    output:
+        f"{OUTDIR}/{{cohort}}/{{sample}}/{{sample}}.unbalanced_translocations.tsv",
+    params:
+        script=os.path.join(SCRIPT_DIR, "detect_unbalanced_translocations.py"),
+        centromeres=lambda wc: optional_flag("--centromeres", RES.get("centromeres", "")),
+    conda:
+        "envs/translocation.yaml"
+    threads: config["cpu"]
+    resources:
+        mem_mb=config["memory"],
+        runtime=config["runtime"],
+    log:
+        "logs/detect_unbalanced/{cohort}/{sample}.log"
+    shell:
+        """
+        python3 {params.script} {input.cnv_vcf} \
+            --sv-vcf {input.vcf} \
+            --output {output} \
+            {params.centromeres} \
+            > {log} 2>&1
+        """

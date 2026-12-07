@@ -1,0 +1,40 @@
+cff-version: 1.2.0
+message: "If you use this workflow, please cite the accompanying preprint."
+title: "Balanced translocation detection from short-read WGS"
+type: software
+license: MIT
+repository-code: "https://github.com/tejas-j/balanced-translocation-pipeline"
+authors:
+  - family-names: Jammihal
+    given-names: Tejas
+    orcid: "https://orcid.org/0000-0003-4614-1266"
+preferred-citation:
+  type: article
+  title: "Overcoming a diagnostic blindspot: Identifying balanced translocations in Mendelian rare disease cohorts"
+  authors:
+    - family-names: Jammihal
+      given-names: Tejas
+      orcid: "https://orcid.org/0000-0003-4614-1266"
+    - family-names: Szot
+      given-names: Kaitlyn
+    - family-names: Kaur
+      given-names: Maninder
+    - family-names: Esteves
+      given-names: Cecelia
+      orcid: "https://orcid.org/0000-0003-2557-9330"
+    - family-names: Kobren
+      given-names: Shilpa Nadimpalli
+      orcid: "https://orcid.org/0000-0003-1264-6098"
+    - name: "Undiagnosed Diseases Network"
+    - family-names: Conlin
+      given-names: Laura
+      orcid: "https://orcid.org/0000-0003-2330-8158"
+    - family-names: Rajagopalan
+      given-names: Ramakrishnan
+      orcid: "https://orcid.org/0000-0002-5751-9239"
+  journal: "medRxiv"
+  doi: "10.64898/2026.09.30.26363717"
+  url: "https://www.medrxiv.org/content/10.64898/2026.09.30.26363717"
+  year: 2026
+  month: 10
+  notes: "Preprint"
