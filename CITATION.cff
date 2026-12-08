@@ -6,14 +6,14 @@ license: MIT
 repository-code: "https://github.com/tejas-j/balanced-translocation-pipeline"
 authors:
   - family-names: Jammihal
-    given-names: Tejas
+    given-names: Tejas R.
     orcid: "https://orcid.org/0000-0003-4614-1266"
 preferred-citation:
   type: article
-  title: "Overcoming a diagnostic blindspot: Identifying balanced translocations in Mendelian rare disease cohorts"
+  title: "Overcoming a diagnostic blind spot: Identifying balanced translocations in Mendelian rare disease cohorts"
   authors:
     - family-names: Jammihal
-      given-names: Tejas
+      given-names: Tejas R.
       orcid: "https://orcid.org/0000-0003-4614-1266"
     - family-names: Szot
       given-names: Kaitlyn
@@ -26,6 +26,9 @@ preferred-citation:
       given-names: Shilpa Nadimpalli
       orcid: "https://orcid.org/0000-0003-1264-6098"
     - name: "Undiagnosed Diseases Network"
+    - family-names: Jobanputra
+      given-names: Vaidehi
+      orcid: "https://orcid.org/0000-0003-0962-7873"
     - family-names: Conlin
       given-names: Laura
       orcid: "https://orcid.org/0000-0003-2330-8158"
@@ -36,5 +39,5 @@ preferred-citation:
   doi: "10.64898/2026.09.30.26363717"
   url: "https://www.medrxiv.org/content/10.64898/2026.09.30.26363717"
   year: 2026
-  month: 10
-  notes: "Preprint"
+  month: 12
+  notes: "Preprint, medRxiv v2"

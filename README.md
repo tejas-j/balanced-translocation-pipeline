@@ -124,9 +124,10 @@ are present (none are committed yet).
 
 If you use this workflow, please cite:
 
-> Jammihal T, Szot K, Kaur M, Esteves C, Kobren SN, Undiagnosed Diseases
-> Network, Conlin L, Rajagopalan R. Overcoming a diagnostic blindspot:
-> Identifying balanced translocations in Mendelian rare disease cohorts.
+> Jammihal TR, Szot K, Kaur M, Esteves C, Kobren SN, Undiagnosed Diseases
+> Network, Jobanputra V, Conlin L, Rajagopalan R. Overcoming a diagnostic
+> blind spot: Identifying balanced translocations in Mendelian rare disease
+> cohorts.
 > *medRxiv* 2026. doi:[10.64898/2026.09.30.26363717](https://doi.org/10.64898/2026.09.30.26363717)
 
 Citation metadata is also in [CITATION.cff](CITATION.cff).
